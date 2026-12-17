@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { AuthProvider } from './contexts/AuthContext';
@@ -15,6 +15,20 @@ import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { ProductsPage } from './pages/ProductsPage';
 import { TeamPage } from './pages/TeamPage';
+
+function FallbackRouteBridge() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    const params = new URLSearchParams(window.location.search);
+    if (hash === '#/admin' || params.get('portal') === 'admin') {
+      navigate('/admin', { replace: true });
+    }
+  }, [navigate]);
+
+  return null;
+}
 
 function NotFoundPage() {
   return (
@@ -41,11 +55,9 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
+          <FallbackRouteBridge />
           <Routes>
-            <Route
-              path="/admin"
-              element={<AdminPage />}
-            />
+            <Route path="/admin" element={<AdminPage />} />
             <Route
               path="*"
               element={
