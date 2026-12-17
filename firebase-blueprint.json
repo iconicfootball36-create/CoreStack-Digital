@@ -1,0 +1,388 @@
+{
+  "entities": {
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Confirmed leadership or team member displayed on the CoreStack Digital website.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "identityTag": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "position": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "photoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "xUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "position",
+        "photoUrl",
+        "displayOrder",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductListing": {
+      "title": "ProductListing",
+      "description": "Digital product built or in development by CoreStack Digital.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Live", "In Development", "Planned"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "features": {
+          "type": "array"
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "category",
+        "status",
+        "description",
+        "features",
+        "displayOrder",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JobOpening": {
+      "title": "JobOpening",
+      "description": "Volunteer, internship, or open role published on the CoreStack Digital Careers page.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "commitmentType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "responsibilities": {
+          "type": "array"
+        },
+        "isOpen": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "department",
+        "commitmentType",
+        "location",
+        "summary",
+        "responsibilities",
+        "isOpen",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CareerApplication": {
+      "title": "CareerApplication",
+      "description": "Submitted volunteer/internship application containing applicant PII, strictly restricted to admin reads.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "position": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "relevantSkills": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1500
+        },
+        "portfolioUrl": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "motivation": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "additionalInfo": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "consentAccepted": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "reviewing", "shortlisted", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "whatsappNumber",
+        "location",
+        "position",
+        "relevantSkills",
+        "portfolioUrl",
+        "motivation",
+        "consentAccepted",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactEnquiry": {
+      "title": "ContactEnquiry",
+      "description": "Business or partnership enquiry submitted from the Contact page, strictly restricted to admin reads.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "enquiryType": {
+          "type": "string",
+          "enum": ["business", "partnership", "general"]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_progress", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "enquiryType",
+        "subject",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized CoreStack Digital administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/teamMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Publicly readable confirmed team roster managed exclusively by admins."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductListing" },
+      "description": "Publicly readable CoreStack Digital product listings managed exclusively by admins."
+    },
+    "/jobOpenings/{jobId}": {
+      "schema": { "$ref": "#/entities/JobOpening" },
+      "description": "Publicly readable career openings managed exclusively by admins."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/CareerApplication" },
+      "description": "Career application submissions; write-only for public applicants, read/update/delete strictly for admins."
+    },
+    "/contactEnquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/ContactEnquiry" },
+      "description": "Business and partnership enquiries; write-only for visitors, read/update/delete strictly for admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role registry managed by the bootstrapped root admin."
+    }
+  }
+}

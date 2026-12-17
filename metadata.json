@@ -1,0 +1,8 @@
+{
+  "name": "CoreStack Digital",
+  "description": "CoreStack Digital is a product-led technology company building, owning, and scaling digital products that solve real-world problems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,263 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'iconicfootball36@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 160 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && isValidEmail(data.email)
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTeamMember(data) {
+      return data.keys().hasAll(['fullName', 'position', 'photoUrl', 'displayOrder', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['fullName', 'identityTag', 'position', 'photoUrl', 'linkedinUrl', 'githubUrl', 'xUrl', 'displayOrder', 'active', 'createdAt', 'updatedAt'])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && isOptionalString(data, 'identityTag', 60)
+        && data.position is string && data.position.size() >= 2 && data.position.size() <= 120
+        && data.photoUrl is string && data.photoUrl.size() >= 1 && data.photoUrl.size() <= 500
+        && isOptionalString(data, 'linkedinUrl', 300)
+        && isOptionalString(data, 'githubUrl', 300)
+        && isOptionalString(data, 'xUrl', 300)
+        && data.displayOrder is number
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProductListing(data) {
+      return data.keys().hasAll(['slug', 'name', 'category', 'status', 'description', 'features', 'displayOrder', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'name', 'category', 'status', 'description', 'features', 'websiteUrl', 'imageUrl', 'displayOrder', 'active', 'createdAt', 'updatedAt'])
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 100
+        && data.status in ['Live', 'In Development', 'Planned']
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1000
+        && data.features is list && data.features.size() <= 10
+        && (data.features.size() == 0 || (data.features[0] is string && data.features[0].size() <= 120))
+        && isOptionalString(data, 'websiteUrl', 300)
+        && isOptionalString(data, 'imageUrl', 500)
+        && data.displayOrder is number
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJobOpening(data) {
+      return data.keys().hasAll(['title', 'department', 'commitmentType', 'location', 'summary', 'responsibilities', 'isOpen', 'displayOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'department', 'commitmentType', 'location', 'summary', 'responsibilities', 'isOpen', 'displayOrder', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.department is string && data.department.size() >= 2 && data.department.size() <= 80
+        && data.commitmentType is string && data.commitmentType.size() >= 2 && data.commitmentType.size() <= 80
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1000
+        && data.responsibilities is list && data.responsibilities.size() <= 10
+        && (data.responsibilities.size() == 0 || (data.responsibilities[0] is string && data.responsibilities[0].size() <= 200))
+        && data.isOpen is bool
+        && data.displayOrder is number
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerApplication(data) {
+      return data.keys().hasAll(['fullName', 'email', 'whatsappNumber', 'location', 'position', 'relevantSkills', 'portfolioUrl', 'motivation', 'consentAccepted', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['fullName', 'email', 'whatsappNumber', 'location', 'position', 'relevantSkills', 'portfolioUrl', 'linkedinUrl', 'motivation', 'additionalInfo', 'consentAccepted', 'status', 'createdAt', 'updatedAt'])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && isValidEmail(data.email)
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 40
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 120
+        && data.position is string && data.position.size() >= 2 && data.position.size() <= 120
+        && data.relevantSkills is string && data.relevantSkills.size() >= 3 && data.relevantSkills.size() <= 1500
+        && data.portfolioUrl is string && data.portfolioUrl.size() >= 4 && data.portfolioUrl.size() <= 300
+        && isOptionalString(data, 'linkedinUrl', 300)
+        && data.motivation is string && data.motivation.size() >= 10 && data.motivation.size() <= 3000
+        && isOptionalString(data, 'additionalInfo', 2000)
+        && data.consentAccepted is bool && data.consentAccepted == true
+        && data.status in ['submitted', 'reviewing', 'shortlisted', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactEnquiry(data) {
+      return data.keys().hasAll(['fullName', 'email', 'enquiryType', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['fullName', 'email', 'organization', 'enquiryType', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && isValidEmail(data.email)
+        && isOptionalString(data, 'organization', 160)
+        && data.enquiryType in ['business', 'partnership', 'general']
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 160
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 3000
+        && data.status in ['new', 'in_progress', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Connection ping document for startup check
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Admin registry
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isBootstrappedAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isBootstrappedAdmin() && isValidId(adminUid);
+    }
+
+    // Confirmed team members (publicly readable active roster, admin-managed)
+    match /teamMembers/{memberId} {
+      allow get: if isValidId(memberId) && ((resource != null && existing().active == true) || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(memberId)
+        && isValidTeamMember(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(memberId)
+        && isValidTeamMember(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'identityTag', 'position', 'photoUrl',
+          'linkedinUrl', 'githubUrl', 'xUrl', 'displayOrder', 'active', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    // Product listings (publicly readable active catalog, admin-managed)
+    match /products/{productId} {
+      allow get: if isValidId(productId) && ((resource != null && existing().active == true) || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProductListing(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProductListing(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'category', 'status', 'description',
+          'features', 'websiteUrl', 'imageUrl', 'displayOrder', 'active', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Job openings (publicly readable open positions, admin-managed)
+    match /jobOpenings/{jobId} {
+      allow get: if isValidId(jobId) && ((resource != null && existing().isOpen == true) || isAdmin());
+      allow list: if existing().isOpen == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(jobId)
+        && isValidJobOpening(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(jobId)
+        && isValidJobOpening(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'department', 'commitmentType', 'location',
+          'summary', 'responsibilities', 'isOpen', 'displayOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(jobId);
+    }
+
+    // Career applications (public write-only create; strict admin-only read/update/delete)
+    match /applications/{applicationId} {
+      allow get: if isAdmin() && isValidId(applicationId);
+      allow list: if isAdmin();
+      allow create: if isValidId(applicationId)
+        && isValidCareerApplication(incoming())
+        && incoming().status == 'submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(applicationId)
+        && isValidCareerApplication(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(applicationId);
+    }
+
+    // Contact enquiries (public write-only create; strict admin-only read/update/delete)
+    match /contactEnquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidContactEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(enquiryId)
+        && isValidContactEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+  }
+}
